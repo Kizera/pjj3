@@ -308,6 +308,42 @@ local function getExperienceQuestCFrame()
 	return nil
 end
 
+local function getEnricoPucchiCFrame()
+	local candidates = {
+		Workspace:FindFirstChild("Enrico Pucchi", true),
+		Workspace:FindFirstChild("EnricoPucchi", true),
+		Workspace:FindFirstChild("Pucchi", true),
+		Workspace:FindFirstChild("Pucci", true)
+	}
+
+	for _, obj in ipairs(candidates) do
+		if obj then
+			if obj:IsA("Model") then
+				local anchorPart = obj:FindFirstChild("HumanoidRootPart") or obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart", true)
+				if anchorPart then
+					return anchorPart.CFrame * CFrame.new(0, 2, 3)
+				end
+			elseif obj:IsA("BasePart") then
+				return obj.CFrame * CFrame.new(0, 2, 3)
+			end
+		end
+	end
+
+	for _, desc in ipairs(Workspace:GetDescendants()) do
+		if desc:IsA("Model") or desc:IsA("BasePart") then
+			local n = desc.Name:lower()
+			if n:find("pucchi", 1, true) or n:find("pucci", 1, true) then
+				local cf = GetItemCFrame(desc)
+				if cf then
+					return cf * CFrame.new(0, 2, 3)
+				end
+			end
+		end
+	end
+
+	return nil
+end
+
 getgenv().TP = function(targetName)
 	local char = LocalPlayer.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart")
@@ -318,6 +354,8 @@ getgenv().TP = function(targetName)
 
 	if key == "exp_quest" or key == "experience" then
 		targetCF = getExperienceQuestCFrame()
+	elseif key == "pucchi" or key == "pucci" or key == "enrico" or key == "enrico_pucchi" then
+		targetCF = getEnricoPucchiCFrame()
 	elseif TeleportCoords[key] then
 		targetCF = CFrame.new(TeleportCoords[key] + Vector3.new(0, 2, 0))
 	end
@@ -338,8 +376,8 @@ QuickTPGui.Name = "QuickTP_GUI"
 QuickTPGui.Parent = UI_Parent
 
 local TPMainFrame = Instance.new("Frame")
-TPMainFrame.Size = UDim2.new(0, 180, 0, 225)
-TPMainFrame.Position = UDim2.new(0, 20, 0.5, -110)
+TPMainFrame.Size = UDim2.new(0, 180, 0, 261)
+TPMainFrame.Position = UDim2.new(0, 20, 0.5, -130)
 TPMainFrame.BackgroundColor3 = Color3.fromRGB(22, 22, 26)
 TPMainFrame.BorderSizePixel = 0
 TPMainFrame.Active = true
@@ -384,7 +422,7 @@ TPMinBtn.MouseButton1Click:Connect(function()
 		TPMainFrame:TweenSize(UDim2.new(0, 180, 0, 30), "Out", "Quad", 0.15, true)
 		TPMinBtn.Text = "+"
 	else
-		TPMainFrame:TweenSize(UDim2.new(0, 180, 0, 225), "Out", "Quad", 0.15, true)
+		TPMainFrame:TweenSize(UDim2.new(0, 180, 0, 261), "Out", "Quad", 0.15, true)
 		TPMinBtn.Text = "-"
 	end
 end)
@@ -405,7 +443,8 @@ local TPButtons = {
 	{ label = "Kira", key = "kira" },
 	{ label = "Quest", key = "quest" },
 	{ label = "Exp Quest (ClickPart)", key = "exp_quest" },
-	{ label = "Ultimate Dummy", key = "ultimate_dummy" }
+	{ label = "Ultimate Dummy", key = "ultimate_dummy" },
+	{ label = "Enrico Pucchi", key = "pucchi" }
 }
 
 for i, info in ipairs(TPButtons) do
